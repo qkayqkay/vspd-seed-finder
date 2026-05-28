@@ -104,6 +104,8 @@ public class SeedFinder {
 		public static long startingSeed;
 		public static int infoSpacing;
 		public static String spacingChar;
+
+		public static boolean streamMode; // addition for VSPD
 	}
 
 	public class HeapItem {
@@ -124,6 +126,13 @@ public class SeedFinder {
 	ArrayList<String> itemList;
 
 	private void parseArgs(String[] args) {
+		if (args.length == 3 && args[1].equals("stream")) {
+			Options.ouputFile = "stdout";
+			Options.floors = Integer.parseInt(args[0]);
+			Options.streamMode = true;
+			Options.startingSeed = Long.parseLong(args[2]);
+			return;
+		}
 		if (args.length == 2) {
 			Options.ouputFile = "stdout";
 			Options.floors = Integer.parseInt(args[0]);
@@ -380,7 +389,18 @@ public class SeedFinder {
 			}
 
 			// default (random) mode
-		} else {
+		} else if (Options.streamMode) {
+		blacklist = Arrays.asList(Gold.class, Dewdrop.class, IronKey.class, GoldenKey.class,
+				CrystalKey.class, EnergyCrystal.class, CorpseDust.class, Embers.class,
+				CeremonialCandle.class, Pickaxe.class, Guidebook.class);
+		for (long i = Options.startingSeed; i < DungeonSeed.TOTAL_SEEDS; i++) {
+			logSeedItems(Long.toString(i), Options.floors);
+			System.out.println("===END_SEED===");
+			System.out.flush();
+		}
+	}
+
+		else {
 			for (long i = Random.Long(DungeonSeed.TOTAL_SEEDS); i < DungeonSeed.TOTAL_SEEDS; i++) {
 				if (testSeed(Long.toString(i), Options.floors)) {
 					System.out.printf("Found valid seed %s (%d)\n", DungeonSeed.convertToCode(Dungeon.seed),
@@ -389,6 +409,7 @@ public class SeedFinder {
 				}
 			}
 		}
+
 	}
 
 	private ArrayList<String> getRooms() {
@@ -915,6 +936,8 @@ public class SeedFinder {
 			Dungeon.depth++;
 		}
 
-		out.close();
+		if (!Options.streamMode) {
+			out.close();
+		}
 	}
 }
